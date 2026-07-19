@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulse cafeteria</title>
+    <style>
+        :root {
+            --primary-color: #d90429;
+            --secondary-color: #2b2d42;
+            --whatsapp-color: #25d366;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #2b2d42;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 15px;
+        }
+
+        header {
+            text-align: center;
+            padding: 25px 15px;
+            background: linear-gradient(135deg, #ef233c, #d90429);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(217, 4, 41, 0.2);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .category-title {
+            background-color: #edf2f4;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-right: 6px solid var(--primary-color);
+            font-size: 18px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border: 1px solid #8d99ae;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .product-name {
+            font-weight: bold;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .product-price {
+            color: #ef233c;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .options-select {
+            width: 100%;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            margin-bottom: 12px;
+            font-size: 13px;
+            background-color: #fff;
+        }
+
+        .qty-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: auto;
+        }
+
+        .qty-btn {
+            background-color: #edf2f4;
+            border: 1px solid #ccc;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-btn:active {
+            background-color: #ccc;
+        }
+
+        .qty-val {
+            font-weight: bold;
+            font-size: 16px;
+            width: 30px;
+            text-align: center;
+        }
+
+        /* حاوية إتمام الطلب */
+        .checkout-container {
+            margin-top: 40px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            border: 1px solid #ccc;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .room-input, .market-input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #ccc;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .room-input {
+            text-align: center;
+        }
+
+        .market-input {
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+        .room-input:focus, .market-input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .total-display {
+            font-size: 22px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+        }
+
+        /* تصميم الأزرار الكبيرة المناسبة لجميع الهواتف */
+        .big-btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            border: none;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-calc {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-calc:active {
+            background-color: #1d1e2c;
+        }
+
+        .btn-whatsapp {
+            background-color: var(--whatsapp-color);
+            color: white;
+            margin-bottom: 0;
+        }
+
+        .btn-whatsapp:active {
+            background-color: #1ebe57;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🫀 Pulse cafeteria</h1>
+    </header>
+
+    <div id="menu-container"></div>
+
+    <!-- حاوية إتمام الطلب مباشرة تحت آخر منتج -->
+    <div class="checkout-container">
+        
+        <div class="input-group">
+            <label for="room-number">🔢 رقم الغرفة / القسم:</label>
+            <input type="text" id="room-number" class="room-input" placeholder="أدخل رقم الغرفة هنا...">
+        </div>
+
+        <!-- المربع الاختياري الجديد لطلبات السوبر ماركت -->
+        <div class="input-group">
+            <label for="market-requests">🛒 ماذا تريد من السوبر ماركت؟ (اختياري):</label>
+            <textarea id="market-requests" class="market-input" placeholder="اكتب هنا أي أغراض إضافية تحتاجها من السوبر ماركت..."></textarea>
+        </div>
+
+        <div class="total-display">المجموع الإجمالي: <span id="total-val">0.00</span> د.أ</div>
+        
+        <button class="big-btn btn-calc" onclick="calculateTotal(true)">اتمام وحساب الطلب</button>
+        <button class="big-btn btn-whatsapp" onclick="sendOrder()">الذهاب إلى الواتساب وإرسال الطلب</button>
+        
+    </div>
+
+    <script>
+        const WHATSAPP_NUMBER = "962795410493"; 
+
+        const menuData = [
+            {
+                category: "المشروبات الساخنة والباردة",
+                items: [
+                    { id: 1, name: "قهوة تركية", price: 0.60, options: ["سادة", "حلوة", "وسط"] },
+                    { id: 2, name: "نسكافيه", price: 0.50, options: ["3in1", "2in1"] },
+                    { id: 3, name: "شاي", price: 0.30 },
+                    { id: 4, name: "مياه حجم كبير", price: 0.40 },
+                    { id: 5, name: "مياه حجم صغير", price: 0.30 },
+                    { id: 10, name: "كرتونة مي كاسات", price: 1.50 }
+                ]
+            },
+            {
+                category: "مشروبات الطاقة",
+                items: [
+                    { id: 6, name: "مشروب طاقة كود رد", price: 1.00 },
+                    { id: 7, name: "مشروب طاقة بوم بوم", price: 0.90 },
+                    { id: 8, name: "مشروب طاقة بي ام كبير", price: 0.60 },
+                    { id: 9, name: "مشروب طاقة بي ام صغير", price: 0.30 }
+                ]
+            },
+            {
+                category: "المخابز والساندويشات",
+                items: [
+                    { id: 11, name: "ربطة خبز", price: 0.60 },
+                    { id: 12, name: "خبز حمام", price: 0.60 },
+                    { id: 13, name: "خبز برغر", price: 0.60 },
+                    { id: 14, name: "خبز توست", price: 1.00 },
+                    { id: 15, name: "ساندوش جوردينيا", price: 0.40, options: ["شوكلاطة", "جبنة", "جبنة وزعتر", "جبنة صفراء"] }
+                ]
+            },
+            {
+                category: "الورقيات والبلاستيكيات",
+                items: [
+                    { id: 16, name: "كاسات كرتون كبير", price: 1.25 },
+                    { id: 17, name: "كاسات كرتون حجم وسط", price: 1.00 },
+                    { id: 18, name: "كاسات كرتون حجم صغير", price: 0.75 },
+                    { id: 19, name: "كاسات بلاستك عدد 50", price: 0.50 },
+                    { id: 20, name: "صحن بلاستك زبادي", price: 1.00 },
+                    { id: 21, name: "صحن بلاستك حجم كبير", price: 1.50 },
+                    { id: 39, name: "فاين كبير", price: 1.00 },
+                    { id: 40, name: "فاين معطر", price: 1.00 }
+                ]
+            },
+            {
+                category: "قسم الدخان",
+                items: [
+                    { id: 22, name: "دخان ونستون", price: 2.60, options: ["أبيض طويل", "أبيض قصير", "أحمر"] },
+                    { id: 23, name: "دخان جولد كوست", price: 2.50, options: ["أحمر طويل", "أحمر قصير", "أبيض طويل", "أبيض قصير"] },
+                    { id: 24, name: "دخان اليجانس", price: 1.85, options: ["أخضر", "أزرق", "سلفر"] },
+                    { id: 25, name: "دخان ونستون كومباكت / بيربل", price: 2.50 }
+                ]
+            },
+            {
+                category: "المشروبات الغازية والعصائر والحليب",
+                items: [
+                    { id: 26, name: "مشروب غازي ماتركس", price: 0.30, options: ["ببسي", "ميرندا", "شاني", "سفن"] },
+                    { id: 27, name: "مشروب غازي كينزا", price: 0.30, options: ["ببسي", "ميرندا", "شاني", "سفن"] },
+                    { id: 28, name: "مشروب غازي ريتا", price: 0.40, options: ["توت", "باشن فروت", "رد"] },
+                    { id: 29, name: "مشروب غازي سوبر", price: 0.40, options: ["توتي فروتي", "علكة", "باشن فروت", "بطيخ", "ليمون ونعنع"] },
+                    { id: 30, name: "عصير اورجنال", price: 0.35, options: ["خوخ", "مانجا", "برتقال"] },
+                    { id: 31, name: "عصير اورجنال حبيبات", price: 0.40, options: ["خوخ", "مانجا", "برتقال"] },
+                    { id: 32, name: "عصير طبيعي الربيع", price: 0.75, options: ["اناناس", "تفاح", "برتقال"] },
+                    { id: 33, name: "حليب بلدنا", price: 0.60, options: ["شوكلاطة", "فراولة", "موز"] },
+                    { id: 34, name: "حليب الربيع", price: 0.30, options: ["فراولة", "موز", "شوكلاطة"] },
+                    { id: 35, name: "حليب المراعي سادة صغير", price: 0.30 }
+                ]
+            },
+            {
+                category: "التسالي والحلويات",
+                items: [
+                    { id: 36, name: "شوكلاطة بريك", price: 0.10 },
+                    { id: 37, name: "شيبس مستر شيبس وسط", price: 0.30, options: ["بابريكا", "ملح", "حار", "ملح وخل", "جبنة"] },
+                    { id: 38, name: "كيك جوردينيا", price: 0.10, options: ["شوكلاطة", "الدب فراولة", "فانيلا", "تمر"] },
+                    { id: 391, name: "بسكوت ويفر", price: 0.40, options: ["شوكلاطة", "فراولة", "موز", "فانيلا", "برتقال"] }
+                ]
+            }
+        ];
+
+        let currentQuantities = {};
+
+        function buildMenu() {
+            const container = document.getElementById('menu-container');
+            let html = '';
+
+            menuData.forEach(cat => {
+                html += `<div class="category-title">${cat.category}</div>`;
+                html += `<div class="products-grid">`;
+                
+                cat.items.forEach(item => {
+                    currentQuantities[item.id] = 0;
+                    
+                    let optionsHtml = '';
+                    if(item.options) {
+                        optionsHtml += `<select id="opt-${item.id}" class="options-select">`;
+                        item.options.forEach(opt => {
+                            optionsHtml += `<option value="${opt}">${opt}</option>`;
+                        });
+                        optionsHtml += `</select>`;
+                    } else {
+                        optionsHtml += `<div style="height:39px;"></div>`; 
+                    }
+
+                    html += `
+                        <div class="product-card">
+                            <div class="product-name">${item.name}</div>
+                            <div class="product-price">${item.price.toFixed(2)} د.أ</div>
+                            ${optionsHtml}
+                            <div class="qty-container">
+                                <button class="qty-btn" onclick="updateQty(${item.id}, -1)">-</button>
+                                <span class="qty-val" id="qty-${item.id}">0</span>
+                                <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function updateQty(id, change) {
+            let current = currentQuantities[id] + change;
+            if(current < 0) current = 0;
+            currentQuantities[id] = current;
+            document.getElementById(`qty-${id}`).innerText = current;
+            calculateTotal(false);
+        }
+
+        function calculateTotal(showAlert = false) {
+            let total = 0;
+            let hasItems = false;
+            menuData.forEach(cat => {
+                cat.items.forEach(item => {
+                    if(currentQuantities[item.id] > 0) hasItems = true;
+                    total += currentQuantities[item.id] * item.price;
+                });
+            });
+            document.getElementById('total-val').innerText = total.toFixed(2);
+            
+            if(showAlert) {
+                const marketInput = document.getElementById('market-requests').value.trim();
+                if(!hasItems && !marketInput) {
+                    alert("الرجاء اختيار صنف واحد على الأقل، أو كتابة طلب من السوبر ماركت أولاً.");
+                } else {
+                    alert(`تم حساب طلبك بنجاح! المجموع الإجمالي: ${total.toFixed(2)} د.أ. يرجى التأكد من رقم الغرفة ثم الضغط على زر الواتساب.`);
+                }
+            }
+        }
+
+        function sendOrder() {
+            const roomNum = document.getElementById('room-number').value.trim();
+            if(!roomNum) {
+                alert("لطفاً، أدخل رقم الغرفة أو القسم قبل إرسال الطلب.");
+                return;
+            }
+
+            const marketRequests = document.getElementById('market-requests').value.trim();
+
+            let text = "✨ *طلب جديد من Pulse cafeteria* 🫀 ✨\n";
+            text += `📍 *رقم الغرفة/القسم:* ${roomNum}\n`;
+            text += "--------------------------------------\n\n";
+            
+            let hasItems = false;
+            let total = 0;
+
+            menuData.forEach(cat => {
+                cat.items.forEach(item => {
+                    let qty = currentQuantities[item.id];
+                    if(qty > 0) {
+                        hasItems = true;
+                        let optionEl = document.getElementById(`opt-${item.id}`);
+                        let optionText = optionEl ? ` (${optionEl.value})` : '';
+                        let itemTotal = qty * item.price;
+                        total += itemTotal;
+                        
+                        text += `▪️ *${item.name}*${optionText}\n   العدد: ${qty} × ${item.price.toFixed(2)} = ${itemTotal.toFixed(2)} د.أ\n`;
+                    }
+                });
+            });
+
+            // التحقق من وجود أصناف أو وجود طلب سوبر ماركت على الأقل
+            if(!hasItems && !marketRequests) {
+                alert("الرجاء اختيار صنف من المنيو أو كتابة طلبات السوبر ماركت قبل إرسال الطلب.");
+                return;
+            }
+
+            text += "\n--------------------------------------\n";
+            text += `💰 *المجموع الإجمالي لتفاصيل المنيو:* ${total.toFixed(2)} د.أ\n`;
+
+            // إضافة طلبات السوبرماركت في نص الرسالة إذا كتبت
+            if(marketRequests) {
+                text += "\n🛒 *طلبات إضافية من السوبر ماركت:*\n";
+                text += `${marketRequests}\n`;
+                text += "--------------------------------------\n";
+            }
+            
+            let url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        window.onload = buildMenu;
+    </script>
+</body>
+</html>
